@@ -1,0 +1,20 @@
+[default]
+[default.deploy]
+[default.deploy.parameters]
+stack_name = "tender-researcher-agent"
+s3_bucket = "aws-sam-cli-managed-default-samclisourcebucket"
+s3_prefix = "tender-researcher-agent"
+region = "us-east-1"
+confirm_changeset = false
+capabilities = "CAPABILITY_IAM CAPABILITY_AUTO_EXPAND"
+parameter_overrides = "Stage=prod"
+
+[default.build]
+[default.build.parameters]
+cached = true
+parallel = true
+
+[default.local_start_api]
+[default.local_start_api.parameters]
+warm_containers = "EAGER"
+

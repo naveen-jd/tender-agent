@@ -1,0 +1,25 @@
+# Lightweight requirements for Vercel (30-second timeout limit)
+fastapi==0.104.1
+uvicorn[standard]==0.24.0
+
+# Minimal scraping (no Playwright for Vercel timeout limits)
+beautifulsoup4==4.12.2
+requests==2.31.0
+# playwright==1.40.0  # Removed due to Vercel timeout limits
+
+# Basic data processing
+pandas==2.1.3
+
+# Python execution environment
+restrictedpython==7.0
+
+# Utilities
+pydantic==2.5.0
+python-dotenv==1.0.0
+aiohttp==3.9.1
+
+# Web framework for UI
+jinja2==3.1.2
+
+# For Vercel deployment
+mangum==0.17.0

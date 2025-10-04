@@ -1,0 +1,14 @@
+[build]
+builder = "dockerfile"
+
+[deploy]
+startCommand = "python main.py"
+healthcheckPath = "/health"
+restartPolicyType = "ON_FAILURE"
+restartPolicyMaxRetries = 3
+
+[environment]
+PYTHONPATH = "/app"
+PORT = "8000"
+# Railway will auto-detect Python dependencies from requirements.txt
+

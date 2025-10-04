@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Search Tenders - Tender Researcher Agent</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        .search-form {
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            padding: 40px;
+            margin-top: -50px;
+            position: relative;
+            z-index: 10;
+        }
+        .keyword-tag {
+            display: inline-block;
+            background: #e3f2fd;
+            border-radius: 20px;
+            padding: 5px 15px;
+            margin: 5px;
+            font-size: 14px;
+        }
+        .hero-section {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 80px 0 120px 0;
+        }
+        .loading-spinner {
+            display: none;
+            justify-content: center;
+            align-items: center;
+            min-height: 200px;
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-primary">
+        <div class="container">
+            <a class="navbar-brand" href="/ui">
+                <i class="fas fa-search-dollar"></i> Tender Researcher Agent
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="/ui">Home</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link active" href="/ui/search">Search Tenders</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/docs">API Docs</a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="hero-section">
+        <div class="container text-center">
+            <h1 class="display-5 fw-bold">Search Government Tenders</h1>
+            <p class="lead">Find tender opportunities across multiple government sources</p>
+        </div>
+    </section>
+
+    <!-- Search Form -->
+    <section class="py-5">
+        <div class="container">
+            <div class="search-form">
+                <form id="searchForm">
+                    <div class="row">
+                        <div class="col-md-8">
+                            <div class="mb-3">
+                                <label for="keywords" class="form-label">
+                                    <i class="fas fa-keyboard"></i> Keywords
+                                </label>
+                                <input type="text" class="form-control form-control-lg" id="keywords"
+                                       placeholder="Enter keywords like 'BESS', 'solar power', 'construction'"
+                                       required>
+                                <div class="form-text">
+                                    Separate multiple keywords with commas. Example: BESS, battery storage, solar
+                                </div>
+                            </div>
+
+                            <div id="keywordTags" class="mb-3"></div>
+                        </div>
+
+                        <div class="col-md-4">
+                            <div class="mb-3">
+                                <label for="maxResults" class="form-label">
+                                    <i class="fas fa-list-ol"></i> Maximum Results
+                                </label>
+                                <select class="form-select" id="maxResults">
+                                    <option value="10">10 results</option>
+                                    <option value="25" selected>25 results</option>
+                                    <option value="50">50 results</option>
+                                    <option value="100">100 results</option>
+                                </select>
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="form-label">
+                                    <i class="fas fa-cogs"></i> Options
+                                </label>
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" id="includeDocuments" checked>
+                                    <label class="form-check-label" for="includeDocuments">
+                                        Include document analysis
+                                    </label>
+                                </div>
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" id="extractPdfContent" checked>
+                                    <label class="form-check-label" for="extractPdfContent">
+                                        Extract PDF content
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="text-center">
+                        <button type="submit" class="btn btn-primary btn-lg" id="searchBtn">
+                            <i class="fas fa-search"></i> Search Tenders
+                        </button>
+                        <button type="button" class="btn btn-outline-secondary btn-lg ms-2" id="clearBtn">
+                            <i class="fas fa-times"></i> Clear
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Loading Spinner -->
+            <div class="loading-spinner" id="loadingSpinner">
+                <div class="text-center">
+                    <div class="spinner-border text-primary" role="status" style="width: 3rem; height: 3rem;">
+                        <span class="visually-hidden">Searching...</span>
+                    </div>
+                    <p class="mt-3">Searching for tenders across multiple sources...</p>
+                    <div class="progress mt-3" style="height: 10px;">
+                        <div class="progress-bar progress-bar-striped progress-bar-animated"
+                             role="progressbar" style="width: 100%"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Results Section -->
+            <div id="resultsSection" style="display: none;">
+                <div class="row mt-5">
+                    <div class="col-12">
+                        <div class="d-flex justify-content-between align-items-center mb-4">
+                            <h3 id="resultsTitle">Search Results</h3>
+                            <div>
+                                <button class="btn btn-outline-primary" id="exportBtn">
+                                    <i class="fas fa-download"></i> Export
+                                </button>
+                                <button class="btn btn-outline-success" id="analyzeBtn">
+                                    <i class="fas fa-chart-line"></i> Analyze All
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Summary Cards -->
+                        <div id="summaryCards" class="row mb-4"></div>
+
+                        <!-- Results Table -->
+                        <div class="card">
+                            <div class="card-body">
+                                <div class="table-responsive">
+                                    <table class="table table-striped" id="resultsTable">
+                                        <thead>
+                                            <tr>
+                                                <th>Title</th>
+                                                <th>Organization</th>
+                                                <th>Status</th>
+                                                <th>Closing Date</th>
+                                                <th>Value</th>
+                                                <th>Source</th>
+                                                <th>Actions</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="resultsTableBody"></tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-dark text-white py-4 mt-5">
+        <div class="container text-center">
+            <p>&copy; 2025 Tender Researcher Agent. Powered by AI for government tender discovery.</p>
+        </div>
+    </footer>
+
+    <!-- Modal for Tender Details -->
+    <div class="modal fade" id="tenderModal" tabindex="-1">
+        <div class="modal-dialog modal-xl">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="tenderModalTitle">Tender Details</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body" id="tenderModalBody">
+                    <!-- Tender details will be loaded here -->
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                    <button type="button" class="btn btn-primary" id="analyzeTenderBtn">
+                        <i class="fas fa-chart-line"></i> Analyze Tender
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        let searchResults = [];
+        let currentTender = null;
+
+        // Parse keywords and create tags
+        function updateKeywordTags() {
+            const keywordsInput = document.getElementById('keywords');
+            const tagsContainer = document.getElementById('keywordTags');
+
+            const keywords = keywordsInput.value.split(',').map(k => k.trim()).filter(k => k);
+
+            tagsContainer.innerHTML = keywords.map(keyword =>
+                `<span class="keyword-tag">${keyword} <i class="fas fa-times" onclick="removeKeyword('${keyword}')"></i></span>`
+            ).join('');
+        }
+
+        function removeKeyword(keyword) {
+            const keywordsInput = document.getElementById('keywords');
+            const keywords = keywordsInput.value.split(',').map(k => k.trim()).filter(k => k && k !== keyword);
+            keywordsInput.value = keywords.join(', ');
+            updateKeywordTags();
+        }
+
+        // Form submission
+        document.getElementById('searchForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+
+            const keywords = document.getElementById('keywords').value.trim();
+            if (!keywords) {
+                alert('Please enter at least one keyword');
+                return;
+            }
+
+            const searchData = {
+                keywords: keywords.split(',').map(k => k.trim()).filter(k => k),
+                max_results: parseInt(document.getElementById('maxResults').value),
+                include_documents: document.getElementById('includeDocuments').checked,
+                extract_pdf_content: document.getElementById('extractPdfContent').checked
+            };
+
+            // Show loading
+            document.getElementById('loadingSpinner').style.display = 'flex';
+            document.getElementById('searchBtn').disabled = true;
+
+            try {
+                const response = await fetch('/research', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(searchData)
+                });
+
+                const results = await response.json();
+
+                if (response.ok) {
+                    displayResults(results);
+                } else {
+                    alert('Search failed: ' + (results.detail || 'Unknown error'));
+                }
+
+            } catch (error) {
+                console.error('Search error:', error);
+                alert('Search failed. Please try again.');
+            } finally {
+                document.getElementById('loadingSpinner').style.display = 'none';
+                document.getElementById('searchBtn').disabled = false;
+            }
+        });
+
+        // Display search results
+        function displayResults(results) {
+            searchResults = results.search_results || [];
+
+            // Update summary
+            document.getElementById('resultsTitle').textContent =
+                `Search Results (${results.total_found} tenders found)`;
+
+            // Create summary cards
+            const summaryHtml = `
+                <div class="col-md-3">
+                    <div class="card text-center">
+                        <div class="card-body">
+                            <h5 class="card-title text-primary">${results.total_found}</h5>
+                            <p class="card-text">Total Tenders</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card text-center">
+                        <div class="card-body">
+                            <h5 class="card-title text-success">${results.sources_searched.length}</h5>
+                            <p class="card-text">Sources Searched</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card text-center">
+                        <div class="card-body">
+                            <h5 class="card-title text-warning">${results.execution_time.toFixed(1)}s</h5>
+                            <p class="card-text">Search Time</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card text-center">
+                        <div class="card-body">
+                            <h5 class="card-title text-info">${results.insights.length}</h5>
+                            <p class="card-text">Insights</p>
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            document.getElementById('summaryCards').innerHTML = summaryHtml;
+
+            // Create results table
+            const tableBody = document.getElementById('resultsTableBody');
+            tableBody.innerHTML = searchResults.map((tender, index) => `
+                <tr>
+                    <td>
+                        <strong>${tender.title}</strong>
+                        <br><small class="text-muted">${tender.tender_id || 'N/A'}</small>
+                    </td>
+                    <td>${tender.organization || 'N/A'}</td>
+                    <td>
+                        <span class="badge bg-${getStatusColor(tender.status)}">
+                            ${tender.status || 'Unknown'}
+                        </span>
+                    </td>
+                    <td>${tender.closing_date ? new Date(tender.closing_date).toLocaleDateString() : 'N/A'}</td>
+                    <td>${tender.estimated_value || 'N/A'}</td>
+                    <td>${tender.source}</td>
+                    <td>
+                        <button class="btn btn-sm btn-outline-primary" onclick="viewTender(${index})">
+                            <i class="fas fa-eye"></i> View
+                        </button>
+                        <button class="btn btn-sm btn-outline-success" onclick="analyzeTender(${index})">
+                            <i class="fas fa-chart-line"></i> Analyze
+                        </button>
+                    </td>
+                </tr>
+            `).join('');
+
+            // Show results section
+            document.getElementById('resultsSection').style.display = 'block';
+
+            // Scroll to results
+            document.getElementById('resultsSection').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function getStatusColor(status) {
+            const statusColors = {
+                'active': 'success',
+                'closed': 'danger',
+                'awarded': 'info',
+                'cancelled': 'warning'
+            };
+            return statusColors[status] || 'secondary';
+        }
+
+        function viewTender(index) {
+            currentTender = searchResults[index];
+            const modal = new bootstrap.Modal(document.getElementById('tenderModal'));
+
+            // Populate modal with tender details
+            document.getElementById('tenderModalTitle').textContent = currentTender.title;
+
+            const detailsHtml = `
+                <div class="row">
+                    <div class="col-md-8">
+                        <h6>Description</h6>
+                        <p>${currentTender.description || 'No description available'}</p>
+
+                        <h6>Details</h6>
+                        <table class="table table-sm">
+                            <tr><td><strong>Tender ID:</strong></td><td>${currentTender.tender_id || 'N/A'}</td></tr>
+                            <tr><td><strong>Organization:</strong></td><td>${currentTender.organization || 'N/A'}</td></tr>
+                            <tr><td><strong>Status:</strong></td><td>${currentTender.status || 'Unknown'}</td></tr>
+                            <tr><td><strong>Published:</strong></td><td>${currentTender.published_date ? new Date(currentTender.published_date).toLocaleDateString() : 'N/A'}</td></tr>
+                            <tr><td><strong>Closing:</strong></td><td>${currentTender.closing_date ? new Date(currentTender.closing_date).toLocaleDateString() : 'N/A'}</td></tr>
+                            <tr><td><strong>Value:</strong></td><td>${currentTender.estimated_value || 'N/A'}</td></tr>
+                            <tr><td><strong>Location:</strong></td><td>${currentTender.location || 'N/A'}</td></tr>
+                        </table>
+                    </div>
+                    <div class="col-md-4">
+                        <h6>Source</h6>
+                        <p><a href="${currentTender.url}" target="_blank">${currentTender.source} <i class="fas fa-external-link-alt"></i></a></p>
+
+                        <h6>Matched Keywords</h6>
+                        <p>${currentTender.keywords_matched.join(', ') || 'None'}</p>
+
+                        <h6>Quick Actions</h6>
+                        <button class="btn btn-success btn-sm w-100 mb-2" onclick="analyzeTender(${index})">
+                            <i class="fas fa-chart-line"></i> Analyze Opportunity
+                        </button>
+                        <button class="btn btn-primary btn-sm w-100" onclick="window.open('${currentTender.url}', '_blank')">
+                            <i class="fas fa-external-link-alt"></i> View Original
+                        </button>
+                    </div>
+                </div>
+            `;
+
+            document.getElementById('tenderModalBody').innerHTML = detailsHtml;
+            modal.show();
+        }
+
+        async function analyzeTender(index) {
+            const tender = searchResults[index];
+            // This would call the analysis API - implementation simplified for demo
+            alert('Analysis feature would provide detailed scoring and validation for: ' + tender.title);
+        }
+
+        // Clear form
+        document.getElementById('clearBtn').addEventListener('click', function() {
+            document.getElementById('searchForm').reset();
+            document.getElementById('keywordTags').innerHTML = '';
+            document.getElementById('resultsSection').style.display = 'none';
+        });
+
+        // Update keyword tags on input
+        document.getElementById('keywords').addEventListener('input', updateKeywordTags);
+
+        // Export results
+        document.getElementById('exportBtn').addEventListener('click', function() {
+            if (searchResults.length === 0) {
+                alert('No results to export');
+                return;
+            }
+
+            const csvContent = [
+                ['Title', 'Tender ID', 'Organization', 'Status', 'Closing Date', 'Value', 'Source', 'URL'],
+                ...searchResults.map(t => [
+                    t.title,
+                    t.tender_id || '',
+                    t.organization || '',
+                    t.status || '',
+                    t.closing_date || '',
+                    t.estimated_value || '',
+                    t.source,
+                    t.url
+                ])
+            ].map(row => row.map(cell => `"${cell}"`).join(',')).join('\n');
+
+            const blob = new Blob([csvContent], { type: 'text/csv' });
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'tender_results.csv';
+            a.click();
+            window.URL.revokeObjectURL(url);
+        });
+    </script>
+</body>
+</html>
+

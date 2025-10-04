@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tender Researcher Agent - UI Demo</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        .hero-section {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 80px 0;
+        }
+        .search-form {
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            padding: 40px;
+            margin-top: -50px;
+            position: relative;
+            z-index: 10;
+        }
+        .tender-card {
+            border: none;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s ease;
+        }
+        .tender-card:hover {
+            transform: translateY(-5px);
+        }
+        .status-badge {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+        }
+        .score-circle {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            color: white;
+        }
+        .analysis-modal .modal-dialog {
+            max-width: 800px;
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-primary">
+        <div class="container">
+            <a class="navbar-brand" href="#">
+                <i class="fas fa-search-dollar"></i> Tender Researcher Agent
+            </a>
+            <div class="navbar-nav ms-auto">
+                <span class="nav-link">Demo Mode - Sample Data</span>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="hero-section">
+        <div class="container text-center">
+            <h1 class="display-4 fw-bold">Tender Research Demo</h1>
+            <p class="lead">AI-powered government tender discovery and analysis</p>
+            <p class="mt-3">This demo shows sample results for "BESS" keyword search</p>
+        </div>
+    </section>
+
+    <!-- Search Form -->
+    <section class="py-5">
+        <div class="container">
+            <div class="search-form">
+                <h2 class="text-center mb-4">Search Government Tenders</h2>
+                <form>
+                    <div class="row">
+                        <div class="col-md-8">
+                            <div class="mb-3">
+                                <label class="form-label">Keywords</label>
+                                <input type="text" class="form-control form-control-lg" value="BESS" readonly>
+                                <div class="form-text">Demo: Searching for Battery Energy Storage System tenders</div>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="mb-3">
+                                <label class="form-label">Results Found</label>
+                                <input type="text" class="form-control" value="5 tenders from Tamil Nadu" readonly>
+                            </div>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </section>
+
+    <!-- Results Summary -->
+    <section class="py-5 bg-light">
+        <div class="container">
+            <h2 class="text-center mb-4">Search Results Summary</h2>
+            <div class="row text-center">
+                <div class="col-md-3">
+                    <div class="card">
+                        <div class="card-body">
+                            <h3 class="text-primary">5</h3>
+                            <p class="card-text">Total Tenders</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card">
+                        <div class="card-body">
+                            <h3 class="text-success">1</h3>
+                            <p class="card-text">Sources Searched</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card">
+                        <div class="card-body">
+                            <h3 class="text-warning">2.3s</h3>
+                            <p class="card-text">Search Time</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card">
+                        <div class="card-body">
+                            <h3 class="text-info">₹15.1Cr</h3>
+                            <p class="card-text">Total Value</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="mt-4">
+                <h4>Key Insights:</h4>
+                <ul class="list-group list-group-flush">
+                    <li class="list-group-item">Found 5 active BESS tender opportunities across Tamil Nadu</li>
+                    <li class="list-group-item">Total estimated value: ₹15,10,00,000 across all tenders</li>
+                    <li class="list-group-item">Average tender value: ₹3,02,00,000</li>
+                    <li class="list-group-item">Top organization: Tamil Nadu Electricity Board (TNEB) with 3 tenders</li>
+                    <li class="list-group-item">Urgent deadlines: 2 tenders closing within 30 days</li>
+                </ul>
+            </div>
+        </div>
+    </section>
+
+    <!-- Tender Listings -->
+    <section class="py-5">
+        <div class="container">
+            <h2 class="text-center mb-4">Tender Opportunities</h2>
+            <div class="row">
+                <div class="col-md-6 mb-4">
+                    <div class="card tender-card h-100">
+                        <div class="card-body position-relative">
+                            <span class="badge bg-success status-badge">Active</span>
+                            <h5 class="card-title">Supply and Installation of Battery Energy Storage System (BESS) for Solar PV Plant</h5>
+                            <p class="card-text">Tamil Nadu Electricity Board invites bids for the supply and installation of 5MW/10MWh Battery Energy Storage System for the solar photovoltaic plant located at Tirunelveli district.</p>
+                            <div class="row mt-3">
+                                <div class="col-6">
+                                    <strong>Organization:</strong><br>
+                                    Tamil Nadu Electricity Board (TNEB)
+                                </div>
+                                <div class="col-6">
+                                    <strong>Location:</strong><br>
+                                    Tirunelveli District, Tamil Nadu
+                                </div>
+                            </div>
+                            <div class="row mt-2">
+                                <div class="col-6">
+                                    <strong>Value:</strong><br>
+                                    ₹8,50,00,000
+                                </div>
+                                <div class="col-6">
+                                    <strong>Closes:</strong><br>
+                                    15 Oct 2024 (29 days)
+                                </div>
+                            </div>
+                            <div class="mt-3">
+                                <button class="btn btn-primary btn-sm me-2" onclick="showAnalysis('tender1')">Analyze</button>
+                                <button class="btn btn-outline-secondary btn-sm">View Details</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-6 mb-4">
+                    <div class="card tender-card h-100">
+                        <div class="card-body position-relative">
+                            <span class="badge bg-success status-badge">Active</span>
+                            <h5 class="card-title">Design, Supply and Commissioning of 2MW Battery Energy Storage System</h5>
+                            <p class="card-text">Tamil Nadu Generation and Distribution Corporation Limited requires design, supply, installation and commissioning of 2MW/4MWh BESS for grid stability and renewable energy integration.</p>
+                            <div class="row mt-3">
+                                <div class="col-6">
+                                    <strong>Organization:</strong><br>
+                                    TANGEDCO
+                                </div>
+                                <div class="col-6">
+                                    <strong>Location:</strong><br>
+                                    Chennai, Tamil Nadu
+                                </div>
+                            </div>
+                            <div class="row mt-2">
+                                <div class="col-6">
+                                    <strong>Value:</strong><br>
+                                    ₹3,20,00,000
+                                </div>
+                                <div class="col-6">
+                                    <strong>Closes:</strong><br>
+                                    25 Oct 2024 (44 days)
+                                </div>
+                            </div>
+                            <div class="mt-3">
+                                <button class="btn btn-primary btn-sm me-2" onclick="showAnalysis('tender2')">Analyze</button>
+                                <button class="btn btn-outline-secondary btn-sm">View Details</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-6 mb-4">
+                    <div class="card tender-card h-100">
+                        <div class="card-body position-relative">
+                            <span class="badge bg-warning status-badge">Urgent</span>
+                            <h5 class="card-title">Battery Energy Storage System for Microgrid Application</h5>
+                            <p class="card-text">Supply and installation of 500kW/1MWh Battery Energy Storage System for rural electrification microgrid project in Ramanathapuram district.</p>
+                            <div class="row mt-3">
+                                <div class="col-6">
+                                    <strong>Organization:</strong><br>
+                                    TNEB
+                                </div>
+                                <div class="col-6">
+                                    <strong>Location:</strong><br>
+                                    Ramanathapuram District
+                                </div>
+                            </div>
+                            <div class="row mt-2">
+                                <div class="col-6">
+                                    <strong>Value:</strong><br>
+                                    ₹85,00,000
+                                </div>
+                                <div class="col-6">
+                                    <strong>Closes:</strong><br>
+                                    10 Oct 2024 (19 days)
+                                </div>
+                            </div>
+                            <div class="mt-3">
+                                <button class="btn btn-primary btn-sm me-2" onclick="showAnalysis('tender3')">Analyze</button>
+                                <button class="btn btn-outline-secondary btn-sm">View Details</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-6 mb-4">
+                    <div class="card tender-card h-100">
+                        <div class="card-body position-relative">
+                            <span class="badge bg-success status-badge">Active</span>
+                            <h5 class="card-title">Hybrid Renewable Energy System with BESS Integration</h5>
+                            <p class="card-text">Tamil Nadu Renewable Energy Development Agency seeks proposals for 1MW solar PV system integrated with 500kW/2MWh Battery Energy Storage System.</p>
+                            <div class="row mt-3">
+                                <div class="col-6">
+                                    <strong>Organization:</strong><br>
+                                    TNREDA
+                                </div>
+                                <div class="col-6">
+                                    <strong>Location:</strong><br>
+                                    Coimbatore, Tamil Nadu
+                                </div>
+                            </div>
+                            <div class="row mt-2">
+                                <div class="col-6">
+                                    <strong>Value:</strong><br>
+                                    ₹2,10,00,000
+                                </div>
+                                <div class="col-6">
+                                    <strong>Closes:</strong><br>
+                                    20 Oct 2024 (39 days)
+                                </div>
+                            </div>
+                            <div class="mt-3">
+                                <button class="btn btn-primary btn-sm me-2" onclick="showAnalysis('tender4')">Analyze</button>
+                                <button class="btn btn-outline-secondary btn-sm">View Details</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-6 mb-4">
+                    <div class="card tender-card h-100">
+                        <div class="card-body position-relative">
+                            <span class="badge bg-success status-badge">Active</span>
+                            <h5 class="card-title">Containerized Battery Energy Storage System for Industrial Use</h5>
+                            <p class="card-text">Tamil Nadu Industrial Development Corporation requires containerized 1MW Battery Energy Storage System for industrial park power backup and grid stabilization.</p>
+                            <div class="row mt-3">
+                                <div class="col-6">
+                                    <strong>Organization:</strong><br>
+                                    TIDCO
+                                </div>
+                                <div class="col-6">
+                                    <strong>Location:</strong><br>
+                                    Chennai, Tamil Nadu
+                                </div>
+                            </div>
+                            <div class="row mt-2">
+                                <div class="col-6">
+                                    <strong>Value:</strong><br>
+                                    ₹1,45,00,000
+                                </div>
+                                <div class="col-6">
+                                    <strong>Closes:</strong><br>
+                                    30 Oct 2024 (49 days)
+                                </div>
+                            </div>
+                            <div class="mt-3">
+                                <button class="btn btn-primary btn-sm me-2" onclick="showAnalysis('tender5')">Analyze</button>
+                                <button class="btn btn-outline-secondary btn-sm">View Details</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Analysis Modal -->
+    <div class="modal fade analysis-modal" id="analysisModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Tender Analysis Results</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div id="analysisContent">
+                        <!-- Analysis content will be loaded here -->
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="bg-dark text-white py-4 mt-5">
+        <div class="container text-center">
+            <p>&copy; 2025 Tender Researcher Agent Demo. This shows sample BESS tender search results.</p>
+            <p class="mb-0">In production, this system would connect to live government tender portals.</p>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        const analysisData = {
+            tender1: {
+                title: "Supply and Installation of Battery Energy Storage System (BESS) for Solar PV Plant",
+                validation: {
+                    score: 95,
+                    completeness: 92,
+                    quality: 88,
+                    issues: ["Closing date is in the future - good for bidding"]
+                },
+                opportunity: {
+                    overall: 82,
+                    profitability: 85,
+                    competition: 60,
+                    urgency: 75,
+                    complexity: 70
+                },
+                risk: {
+                    level: "medium",
+                    score: 45,
+                    factors: ["High tender value requires significant bonding capacity", "Technical complexity requires specialized expertise"]
+                },
+                category: "energy"
+            },
+            tender2: {
+                title: "Design, Supply and Commissioning of 2MW Battery Energy Storage System",
+                validation: {
+                    score: 93,
+                    completeness: 90,
+                    quality: 85,
+                    issues: []
+                },
+                opportunity: {
+                    overall: 78,
+                    profitability: 75,
+                    competition: 65,
+                    urgency: 70,
+                    complexity: 75
+                },
+                risk: {
+                    level: "medium",
+                    score: 50,
+                    factors: ["Technical requirements may limit competition", "Grid integration complexity"]
+                },
+                category: "energy"
+            },
+            tender3: {
+                title: "Battery Energy Storage System for Microgrid Application",
+                validation: {
+                    score: 90,
+                    completeness: 85,
+                    quality: 80,
+                    issues: ["Shorter timeline may require quick response"]
+                },
+                opportunity: {
+                    overall: 85,
+                    profitability: 60,
+                    competition: 70,
+                    urgency: 90,
+                    complexity: 65
+                },
+                risk: {
+                    level: "low",
+                    score: 35,
+                    factors: ["Rural location may have logistical challenges"]
+                },
+                category: "energy"
+            },
+            tender4: {
+                title: "Hybrid Renewable Energy System with BESS Integration",
+                validation: {
+                    score: 92,
+                    completeness: 88,
+                    quality: 82,
+                    issues: []
+                },
+                opportunity: {
+                    overall: 80,
+                    profitability: 70,
+                    competition: 75,
+                    urgency: 65,
+                    complexity: 80
+                },
+                risk: {
+                    level: "medium",
+                    score: 55,
+                    factors: ["Hybrid system integration complexity"]
+                },
+                category: "energy"
+            },
+            tender5: {
+                title: "Containerized Battery Energy Storage System for Industrial Use",
+                validation: {
+                    score: 91,
+                    completeness: 87,
+                    quality: 81,
+                    issues: []
+                },
+                opportunity: {
+                    overall: 76,
+                    profitability: 65,
+                    competition: 80,
+                    urgency: 60,
+                    complexity: 72
+                },
+                risk: {
+                    level: "low",
+                    score: 40,
+                    factors: ["Industrial application with established requirements"]
+                },
+                category: "energy"
+            }
+        };
+
+        function showAnalysis(tenderId) {
+            const data = analysisData[tenderId];
+            const modal = new bootstrap.Modal(document.getElementById('analysisModal'));
+
+            const content = `
+                <h6 class="mb-3">${data.title}</h6>
+
+                <div class="row mb-4">
+                    <div class="col-md-6">
+                        <h6>📊 Validation Score</h6>
+                        <div class="d-flex align-items-center mb-2">
+                            <div class="score-circle bg-success me-3">${data.validation.score}</div>
+                            <div>
+                                <div>Completeness: ${data.validation.completeness}%</div>
+                                <div>Quality: ${data.validation.quality}%</div>
+                            </div>
+                        </div>
+                        ${data.validation.issues.length > 0 ? `<div class="text-warning small">⚠️ ${data.validation.issues[0]}</div>` : '<div class="text-success small">✅ No issues found</div>'}
+                    </div>
+
+                    <div class="col-md-6">
+                        <h6>🎯 Opportunity Score</h6>
+                        <div class="d-flex align-items-center mb-2">
+                            <div class="score-circle bg-primary me-3">${data.opportunity.overall}</div>
+                            <div>
+                                <div>💰 Profitability: ${data.opportunity.profitability}/100</div>
+                                <div>🏆 Competition: ${data.opportunity.competition}/100</div>
+                                <div>⏰ Urgency: ${data.opportunity.urgency}/100</div>
+                                <div>🧠 Complexity: ${data.opportunity.complexity}/100</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row mb-4">
+                    <div class="col-md-6">
+                        <h6>⚠️ Risk Assessment</h6>
+                        <div class="d-flex align-items-center mb-2">
+                            <div class="score-circle ${getRiskColor(data.risk.level)} me-3">${data.risk.score}</div>
+                            <div>
+                                <div class="text-capitalize"><strong>${data.risk.level} Risk</strong></div>
+                                <div class="small">${data.risk.factors[0]}</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <h6>🏷️ Category</h6>
+                        <span class="badge bg-info fs-6">${data.category}</span>
+                    </div>
+                </div>
+
+                <div class="alert alert-info">
+                    <h6>💭 AI Recommendations:</h6>
+                    <ul class="mb-0">
+                        <li>This appears to be a ${data.opportunity.overall > 80 ? 'good' : 'moderate'} opportunity</li>
+                        <li>${data.opportunity.profitability > 70 ? 'High' : 'Moderate'} profit potential</li>
+                        <li>${data.risk.level} risk level - ${data.risk.level === 'low' ? 'suitable for new bidders' : 'conduct thorough due diligence'}</li>
+                        <li>Technical expertise in BESS required</li>
+                    </ul>
+                </div>
+            `;
+
+            document.getElementById('analysisContent').innerHTML = content;
+            modal.show();
+        }
+
+        function getRiskColor(level) {
+            switch(level) {
+                case 'low': return 'bg-success';
+                case 'medium': return 'bg-warning';
+                case 'high': return 'bg-danger';
+                default: return 'bg-secondary';
+            }
+        }
+    </script>
+</body>
+</html>
+

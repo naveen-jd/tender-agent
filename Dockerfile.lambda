@@ -1,0 +1,70 @@
+# Dockerfile for AWS Lambda (Container Image)
+FROM public.ecr.aws/lambda/python:3.11
+
+# Install system dependencies for Playwright and PDF processing
+RUN yum update -y && yum install -y \
+    wget \
+    tar \
+    xz \
+    libX11 \
+    libXcomposite \
+    libXdamage \
+    libXext \
+    libXfixes \
+    libXrandr \
+    libgbm \
+    libasound \
+    libpangocairo \
+    libatk \
+    libcairo-gobject2 \
+    libgtk-3.0 \
+    libgdk-pixbuf2.0 \
+    poppler-utils \
+    && yum clean all
+
+# Set working directory
+WORKDIR /var/task
+
+# Copy requirements first for better caching
+COPY requirements-serverless.txt .
+
+# Install Python dependencies
+RUN pip install --no-cache-dir -r requirements-serverless.txt
+
+# Install Playwright and browsers
+RUN pip install playwright==1.40.0 && \
+    playwright install chromium && \
+    playwright install-deps
+
+# Copy application code
+COPY src/ ./src/
+COPY templates/ ./templates/
+COPY static/ ./static/
+
+# Create Lambda function
+RUN echo '#!/usr/bin/env python3
+
+import os
+import sys
+import json
+from src.api import app
+from mangum import Mangum
+
+# Add current directory to Python path
+sys.path.insert(0, "/var/task")
+
+# Create ASGI handler for Lambda
+handler = Mangum(app, lifespan="off")
+
+if __name__ == "__main__":
+    # For local testing
+    import uvicorn
+    uvicorn.run(app, host="0.0.0.0", port=8000)
+' > lambda_function.py
+
+# Make it executable
+RUN chmod +x lambda_function.py
+
+# Set the CMD to the Lambda handler
+CMD ["lambda_function.lambda_handler"]
+
